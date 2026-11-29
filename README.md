@@ -8,7 +8,7 @@ The earlier protocol prototype was critically broken and is not included here. I
 
 ## Demo APK
 
-The signed 0.1.0 synthetic demo is published as a direct [GitHub release asset](https://github.com/irvan-putra/saku/releases/download/v0.1.0/saku-v0.1.0.apk); see the [release page](https://github.com/irvan-putra/saku/releases/tag/v0.1.0). It is only the mock screen with fixed synthetic entries: no real vault, network permission, sync or autofill. Every screen shows a persistent "NOT FOR REAL PASSWORDS" banner. **Do not enter real passwords or accounts.** The full suite ran 13 tests with one documented failure, `com.vanipy.saku.KdbxSpikeTest.readsPykeepassRoundtrip`; only the targeted demo-app tests passed. The signing workflow reports this failure strictly and rejects any additional unexpected failure.
+The signed synthetic demo APK is published as a direct [GitHub release asset](https://github.com/irvan-putra/saku/releases/download/v0.1.3/saku-v0.1.3.apk); see the [release page](https://github.com/irvan-putra/saku/releases/tag/v0.1.3). Earlier releases were removed from the Releases page on 2026-11-29; their tags remain in git history. It is only the mock screen with fixed synthetic entries: no real vault, network permission, sync or autofill. Every screen shows a persistent "NOT FOR REAL PASSWORDS" banner. **Do not enter real passwords or accounts.** The 0.1.0 full suite ran 13 tests with one documented failure, `com.vanipy.saku.KdbxSpikeTest.readsPykeepassRoundtrip`; the signing workflow reports this failure strictly and rejects any additional unexpected failure.
 
 ## What is included
 
