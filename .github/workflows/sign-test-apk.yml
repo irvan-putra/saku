@@ -154,14 +154,13 @@ jobs:
           # package-local one, with protectionLevel exactly signature (0x2), and request only that one.
           "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$out" > manifest-tree.txt
           python3 tools/check-manifest-permissions.py manifest-tree.txt com.vanipy.saku.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
-          sha256sum "$out" | tee "$out.sha256"
+          sha256sum "$out"   # logged only; no sidecar asset, GitHub's asset digest is the checksum
           cp unsigned/test-summary.txt test-summary.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: saku-signed-test
           path: |
             saku-v*.apk
-            saku-v*.apk.sha256
             verify.txt
             badging.txt
             manifest-tree.txt
