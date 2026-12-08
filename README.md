@@ -40,6 +40,10 @@ Use JDK 17, Gradle 8.2.1, Android SDK 34, and build-tools 33.0.1. Configure an u
 
 `investigations/durable-checkpoint9/` contains an isolated synthetic SQLite receive-state prototype and its tests/boundaries. It is not part of the Android app or a production transport, authentication, storage, or revocation gate. Its 21 host tests are research evidence only; the directory documents the known races and unimplemented production controls. It does not change the earlier prototype warning or the existing storage-test failures above.
 
+## Roadmap ideas
+
+- **Unlocked-vault pill (idea, for a future real vault).** Password managers keep the vault open for a session. If saku grows a real vault, then while the vault is unlocked, show an Android 16 Live Update (promoted ongoing notification): "Vault unlocked" as the status-bar chip, with one Lock now action. It shows only while the vault is actually open and clears on lock. The demo scaffold has no real vault or session, so this waits on real storage. Below Android 16 it degrades to the normal ongoing notification. Background: [Continue Reading pill](https://vanipy.com/kaji/continue-reading-pill/). Nothing built.
+
 ## Research checkpoints
 
 - [Bitwarden password-creation CLI route limits](docs/research/bitwarden-password-cli-route-limits.md) - bounded reading of official docs and terms; no account or live vault tested, and other routes remain unevaluated.
