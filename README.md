@@ -1,6 +1,6 @@
 # Saku
 
-Local-first Android password-manager project, with a proposed path to deliver newly created logins over Delta Chat. Licensed under the Apache License 2.0 (see `LICENSE`), following the upstream KeePassJava2 library (org.linguafranca.pwdb).
+Local-first Android password-manager project, with a proposed path to deliver newly created logins over Delta Chat. Licensed under the Apache License 2.0 (see `LICENSE`), following the upstream KeePassJava2 library (org.linguafranca.pwdb). Licensing follows the dependencies actually used: today that is KeePassJava2 (Apache-2.0), and adopting a copyleft component such as KeePassDX (GPL) later would require relicensing first.
 
 **Development checkpoint only. Do not use for real passwords, accounts, keys, or live sync.**
 
