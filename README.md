@@ -44,6 +44,8 @@ Use JDK 17, Gradle 8.2.1, Android SDK 34, and build-tools 33.0.1. Configure an u
 
 - **Unlocked-vault pill (idea, for a future real vault).** Password managers keep the vault open for a session. If saku grows a real vault, then while the vault is unlocked, show an Android 16 Live Update (promoted ongoing notification): "Vault unlocked" as the status-bar chip, with one Lock now action. It shows only while the vault is actually open and clears on lock. The demo scaffold has no real vault or session, so this waits on real storage. Below Android 16 it degrades to the normal ongoing notification. Background: [Continue Reading pill](https://vanipy.com/kaji/continue-reading-pill/). Nothing built.
 
+- **PIN gate and offline-cache pattern from Arzipku (idea, reference only).** Arzipku, a family-documents app, keeps files in the user's own Google Drive, stores its PIN only as a PBKDF2 hash, encrypts its offline cache with AES-GCM, holds its Google token in memory, and masks document numbers in its screens while the metadata Sheet underneath is plaintext. If saku grows a real vault, its lock screen, token handling and any offline cache can be checked against that pattern, including the deliberate split between what the screen masks and what storage protects. Background: [Arzipku: family documents in your own Google Drive](https://vanipy.com/kaji/arzipku/). Nothing built.
+
 ## Research checkpoints
 
 - [Bitwarden password-creation CLI route limits](docs/research/bitwarden-password-cli-route-limits.md) - bounded reading of official docs and terms; no account or live vault tested, and other routes remain unevaluated.
