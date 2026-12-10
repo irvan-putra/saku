@@ -32,7 +32,7 @@ env:
   BUILD_TOOLS_VERSION: 34.0.0
 jobs:
   gate:
-    if: ${{ (inputs.operation == 'QUALIFY' || inputs.operation == 'SIGN') && github.ref == 'refs/heads/main' }}
+    if: ${{ (inputs.operation == 'QUALIFY' || inputs.operation == 'SIGN') && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release-0.1.3' || github.ref == 'refs/heads/sync-integration') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -47,7 +47,7 @@ jobs:
           python3 tools/test-check-manifest-permissions.py
   build:
     needs: gate
-    if: ${{ (inputs.operation == 'QUALIFY' || inputs.operation == 'SIGN') && github.ref == 'refs/heads/main' }}
+    if: ${{ (inputs.operation == 'QUALIFY' || inputs.operation == 'SIGN') && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release-0.1.3' || github.ref == 'refs/heads/sync-integration') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     outputs:
@@ -62,6 +62,9 @@ jobs:
           [ "$(< tools/icon-version.txt)" = "$EXPECTED_VERSION_NAME" ] || { echo "tools/icon-version.txt differs from EXPECTED_VERSION_NAME"; exit 1; }
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.10'
       - name: Gradle 8.10.2 (checksum verified)
         run: |
           curl -sL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.10.2-bin.zip
@@ -100,9 +103,102 @@ jobs:
             test-summary.txt
             app/build/saku-mock-*-robolectric.png
           if-no-files-found: error
+  arm-probe:
+    # Capability probe only (sync-integration branch): does the free arm64
+    # runner support an Android emulator for a real runtime smoke test?
+    # No secrets, no accounts, no build - just host facts.
+    if: github.ref == 'refs/heads/sync-integration'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - name: Probe arm64 host capabilities
+        run: |
+          set -x
+          uname -m
+          ls -l /dev/kvm || echo "NO_KVM"
+          ls /usr/local/lib/android/sdk || echo "NO_PREINSTALLED_SDK"
+          echo "ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          df -h / | tail -1
+          free -m | head -2
+  native-x86_64:
+    # BRANCH-ONLY test-native build: librpcsrv.so for x86_64-android, built
+    # from pinned deltachat-core-rust v2.69.0 source (same version as the
+    # shipped arm64 pin from tindak) so an x86_64 emulator can execute the
+    # sync bridge. Test-only artifact: the shipped arm64-v8a jniLib is
+    # untouched. Provenance (core commit + .so sha256) goes to the summary.
+    if: github.ref == 'refs/heads/sync-integration'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Clone pinned deltachat-core-rust v2.69.0
+        run: |
+          git clone --depth 1 --branch v2.69.0 https://github.com/deltachat/deltachat-core-rust core
+          echo "core commit: $(git -C core rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-linux-android
+      - name: Install cargo-ndk (prebuilt)
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+      - name: Build deltachat-rpc-server for x86_64-android
+        # No ANDROID_NDK_HOME override: the runner exports ANDROID_NDK_ROOT
+        # (currently ndk/27.3.13750724) and cargo-ndk auto-detects it.
+        run: |
+          cd core
+          cargo ndk -t x86_64 build --release --package deltachat-rpc-server
+          ls -l target/x86_64-linux-android/release/deltachat-rpc-server
+          file target/x86_64-linux-android/release/deltachat-rpc-server
+          sha256sum target/x86_64-linux-android/release/deltachat-rpc-server | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload test-native artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: librpcsrv-x86_64-v2.69.0
+          path: core/target/x86_64-linux-android/release/deltachat-rpc-server
+          retention-days: 7
+  sync-smoke:
+    # Live synthetic runtime smoke (sync-integration branch only): runs the
+    # repo's SyncRuntime (host-python) over two synthetic chatmail accounts
+    # on nine.testrun.org. Requires repo secrets SAKU_SYNC_ADDR_A /
+    # SAKU_SYNC_MAIL_PW_A / SAKU_SYNC_ADDR_B / SAKU_SYNC_MAIL_PW_B; skips
+    # cleanly while they are absent (user approval pending). Synthetic data
+    # only. This is runtime-logic proof, NOT Android/background proof.
+    if: github.ref == 'refs/heads/sync-integration'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install rpc runtime (pinned)
+        run: |
+          pip install deltachat-rpc-server==2.69.0 "deltachat-rpc-client @ git+https://github.com/irvan-putra/encore@c89d6294fea0599048f5c5b78cc1df38d3c81d3c#subdirectory=deltachat-rpc-client"
+      - name: Secrets gate
+        id: gate
+        env:
+          A: ${{ secrets.SAKU_SYNC_ADDR_A }}
+          PA: ${{ secrets.SAKU_SYNC_MAIL_PW_A }}
+          B: ${{ secrets.SAKU_SYNC_ADDR_B }}
+          PB: ${{ secrets.SAKU_SYNC_MAIL_PW_B }}
+        run: |
+          if [ -n "$A" ] && [ -n "$PA" ] && [ -n "$B" ] && [ -n "$PB" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::synthetic sync secrets absent - skipping live smoke (approval pending)"
+          fi
+      - name: Run live synthetic sync smoke
+        if: steps.gate.outputs.present == 'true'
+        env:
+          SAKU_SYNC_ADDR_A: ${{ secrets.SAKU_SYNC_ADDR_A }}
+          SAKU_SYNC_MAIL_PW_A: ${{ secrets.SAKU_SYNC_MAIL_PW_A }}
+          SAKU_SYNC_ADDR_B: ${{ secrets.SAKU_SYNC_ADDR_B }}
+          SAKU_SYNC_MAIL_PW_B: ${{ secrets.SAKU_SYNC_MAIL_PW_B }}
+        run: python3 tools/sync-runtime-smoke.py
   sign:
     needs: build
-    if: ${{ inputs.operation == 'SIGN' && github.ref == 'refs/heads/main' }}
+    if: ${{ inputs.operation == 'SIGN' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release-0.1.3') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
