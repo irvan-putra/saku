@@ -2,11 +2,11 @@
 
 Local-first Android password-manager project, with a proposed path to deliver newly created logins over Delta Chat. Licensed under the Apache License 2.0 (see `LICENSE`), following the upstream KeePassJava2 library (org.linguafranca.pwdb). Licensing follows the dependencies actually used: today that is KeePassJava2 (Apache-2.0), and adopting a copyleft component such as KeePassDX (GPL) later would require relicensing first.
 
-The roadmap is the [Roadmap ideas](#roadmap-ideas): one line per item, each pointing at its issue.
-
 **Development checkpoint only. Do not use for real passwords, accounts, keys, or live sync.**
 
 The earlier protocol prototype was critically broken and is not included here. Its transcript-derived value let an observer derive message keys and decrypt captured traffic; it also lacked safe state-loss, peer-pinning, and rollback handling. See `SPEC.md` and `docs/SECURITY.md`. No security properties are established by this checkpoint.
+
+The roadmap is the [Roadmap ideas](#roadmap-ideas): one line per item, each pointing at its issue.
 
 ## Demo APK
 
