@@ -44,7 +44,7 @@ dependencies { testImplementation "org.robolectric:robolectric:4.12.2" }
 chaquopy {
     defaultConfig {
         pip {
-            install 'deltachat-rpc-client @ git+https://github.com/irvan-putra/encore@c89d6294fea0599048f5c5b78cc1df38d3c81d3c#subdirectory=deltachat-rpc-client'
+            install 'deltachat-rpc-client @ git+https://github.com/irvan-putra/senyap@c89d6294fea0599048f5c5b78cc1df38d3c81d3c#subdirectory=deltachat-rpc-client'
             install 'cryptography'
         }
     }
