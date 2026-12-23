@@ -1,0 +1,85 @@
+name: Robolectric offline proof
+
+# Dispatch-only proof that the unit tests run with no network at all. It restores no cache, so
+# it starts from nothing: it warms the artifacts through the Maven Central mirror, builds the
+# offline bundle from what that resolved, deletes the local Maven copy of the framework jars,
+# and runs the tests inside a network namespace with no interfaces.
+#
+# Why this exists: Robolectric fetches Android framework jars at test time. A flaky origin can
+# fail tests before assertions run. The build points Robolectric at Google's mirror, and this
+# job proves that tests need no network once the bundle is built.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.10'
+      - name: Gradle 8.10.2 (checksum verified)
+        run: |
+          curl -sL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.10.2-bin.zip
+          echo "31c55713e40233a8303827ceb42ca48a47267a0ad4bab9177123121e71524c26  /tmp/g.zip" | sha256sum -c -
+          unzip -q /tmp/g.zip -d /tmp
+      - name: Show the Robolectric repository in use
+        run: grep -n "robolectric.dependency" app/build.gradle
+      - name: Warm Robolectric artifacts and validate the full suite (online)
+        run: |
+          set -euo pipefail
+          rm -rf app/build/test-results app/build/reports/tests/testDebugUnitTest
+          start=$(date +%s)
+          set +e
+          /tmp/gradle-8.10.2/bin/gradle --no-daemon --console=plain --continue :app:testDebugUnitTest
+          rc=$?
+          set -e
+          python3 tools/check-full-suite.py app/build/test-results/testDebugUnitTest tools/expected-tests.txt "$rc" "$start"
+      - name: Build the offline bundle
+        run: python3 tools/bundle_robolectric.py --out build/robolectric-bundle
+      - name: Drop the local Maven copy of the framework jars
+        run: rm -rf ~/.m2/repository/org/robolectric
+      - name: Run the full test suite with no network
+        run: |
+          set -euo pipefail
+          GRADLE_USER_HOME="$HOME/.gradle"
+          BUILD_PATH="$PATH"
+          BUILD_JAVA_HOME="${JAVA_HOME:-}"
+          BUILD_PYTHON_ROOT="${Python3_ROOT_DIR:-}"
+          BUILD_LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}"
+          rm -rf app/build/test-results app/build/reports/tests/testDebugUnitTest
+          start=$(date +%s)
+          if sudo -n unshare -n true 2>/dev/null; then
+            echo "network namespace: sudo unshare -n"
+            NET="sudo -E unshare -n"
+          elif unshare -rn true 2>/dev/null; then
+            echo "network namespace: unshare -rn"
+            NET="unshare -rn"
+          else
+            echo "no network namespace available: running with Gradle --offline only"
+            NET=""
+          fi
+          # Preserve the setup-python toolchain and Gradle home across sudo's environment reset.
+          set +e
+          $NET sh -c 'export PATH="$1"; export JAVA_HOME="$2"; export Python3_ROOT_DIR="$3"; export LD_LIBRARY_PATH="$4"; export GRADLE_USER_HOME="$5"; ip link set lo up 2>/dev/null; echo "interfaces:"; cat /proc/net/dev; java -version; python3 --version; /tmp/gradle-8.10.2/bin/gradle --no-daemon --console=plain --offline --continue -g "$GRADLE_USER_HOME" -ProbolectricBundleDir=build/robolectric-bundle :app:testDebugUnitTest' _ "$BUILD_PATH" "$BUILD_JAVA_HOME" "$BUILD_PYTHON_ROOT" "$BUILD_LD_LIBRARY_PATH" "$GRADLE_USER_HOME"
+          rc=$?
+          set -e
+          python3 tools/check-full-suite.py app/build/test-results/testDebugUnitTest tools/expected-tests.txt "$rc" "$start"
+      - name: Prove nothing was fetched
+        if: always()
+        run: |
+          left=$(find ~/.m2/repository/org/robolectric -name '*.jar' 2>/dev/null | wc -l)
+          echo "jars in ~/.m2/repository/org/robolectric after the offline run: $left"
+          test "$left" -eq 0
+      - name: List the bundle
+        if: always()
+        run: cat build/robolectric-bundle.manifest.txt
