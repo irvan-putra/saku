@@ -17,7 +17,7 @@ until the real-secret readiness review.
   from the 2026-11-18 live wire test). CI: `.github/workflows/sync-codec.yml`
   (dispatch-only, exact-count gate).
 - Gradle: chaquopy 17.2.0 plugin, pip pins
-  (`deltachat-rpc-client` from encore fork `c89d6294`, `cryptography`).
+  (`deltachat-rpc-client` from senyap fork `c89d6294`, `cryptography`).
   The arm64-v8a abiFilters is CHAQUOPY-SCOPED so the app's KeePassDX x86_64
   emulator crypto keeps working; `librpcsrv.so` exists for arm64 only, so
   the sync runtime itself is arm64-only (emulator sync tests are out until
