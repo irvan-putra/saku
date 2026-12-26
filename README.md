@@ -37,6 +37,9 @@ Use JDK 17, Gradle 8.2.1, Android SDK 34, and build-tools 33.0.1. Configure an u
 ## Roadmap ideas
 
 - **Unlocked-vault pill (idea, for a future real vault).** Password managers keep the vault open for a session. If saku grows a real vault, then while the vault is unlocked, show an Android 16 Live Update (promoted ongoing notification): "Vault unlocked" as the status-bar chip, with one Lock now action. It shows only while the vault is actually open and clears on lock. The demo scaffold has no real vault or session, so this waits on real storage. Below Android 16 it degrades to the normal ongoing notification. Background: [Continue Reading pill](https://vanipy.com/kaji/continue-reading-pill/). Nothing built. Tracked as issue #2.
+- **A gate on what the vault page covers.** `tools/coverage.mjs` opens the demo vault in headless Chrome,
+  searches it and locks it again, and prints the ranges V8 executed in `site/vault.js` (38/81); the gate
+  that reads the figure is not built. Tracked as issue #5.
 
 
 ### Test and build status
