@@ -14,7 +14,7 @@ REQUIRED = "4.2.0"  # install exactly: pip install pykeepass==4.2.0
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "spikes/storage3/src/test/resources"
 FIXTURES = {
     "saku-synthetic-2.2.6.kdbx": "a83c78cfae18dca02cb515231ff5ccd9ab0b91eb264d8bf4f139bc32290d839f",
-    "saku-pykeepass-roundtrip.kdbx": "a19b0f565ba071def741826faf6c15ceb2b53cfc3d18c884363d9f652b13f712",
+    "saku-pykeepass-roundtrip.kdbx": "c29aac8e5c7b9910544fe4460ff82355e7973876eaf17dcd9da5a0d5ed3d9eeb",
 }
 EXPECT = {
     "saku-synthetic-2.2.6.kdbx": {"example.test": "SYNTHETIC-spike"},
