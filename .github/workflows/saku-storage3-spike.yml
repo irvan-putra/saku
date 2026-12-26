@@ -1,0 +1,58 @@
+name: KeePassJava2 3.x interop spike
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/saku-storage3-spike.yml'
+      - 'spikes/storage3/**'
+      - 'app/src/test/resources/saku-pykeepass-roundtrip.kdbx'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saku-storage3-spike-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  storage3-host:
+    if: github.repository == 'irvan-putra/saku'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2.1'
+      - name: Prove the fixture under test is the one the app test reads
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum app/src/test/resources/saku-pykeepass-roundtrip.kdbx \
+                    spikes/storage3/src/test/resources/saku-pykeepass-roundtrip.kdbx
+          cmp app/src/test/resources/saku-pykeepass-roundtrip.kdbx \
+              spikes/storage3/src/test/resources/saku-pykeepass-roundtrip.kdbx
+      - name: Run the 3.1.0 host test against both fixtures
+        working-directory: spikes/storage3
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -version
+          gradle --no-daemon --console=plain --max-workers=2 test
+      - name: Print the test report
+        if: always()
+        shell: bash
+        run: |
+          set -uo pipefail
+          find spikes/storage3/build/test-results -name '*.xml' -print -exec cat {} + || true
