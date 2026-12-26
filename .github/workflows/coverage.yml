@@ -34,6 +34,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.2.1"
+      # Chaquopy's build needs the interpreter it declares, and the runner no longer carries
+      # Python 3.10: without this the build stops at :app:installDebugPythonRequirements
+      # ("Couldn't find Python 3.10") before any test runs, so no report and no coverage at all.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
       - name: Unit tests and the JaCoCo report
         run: gradle --no-daemon :app:testDebugUnitTest :app:jacocoTestReport
       - name: Coverage gate
