@@ -49,6 +49,8 @@ Older host-only evidence remains separate: the host `assembleDebug` build passed
 The APK binary is distributed separately through the GitHub release above, not stored in this source repository. Passing host tests or compilation does not establish Android runtime support, safe password storage, cryptographic security or readiness for use.
 - **PIN gate and offline-cache pattern from Arzipku (idea, reference only).** Arzipku, a family-documents app, keeps files in the user's own Google Drive, stores its PIN only as a PBKDF2 hash, encrypts its offline cache with AES-GCM, holds its Google token in memory, and masks document numbers in its screens while the metadata Sheet underneath is plaintext. If saku grows a real vault, its lock screen, token handling and any offline cache can be checked against that pattern, including the deliberate split between what the screen masks and what storage protects. Background: [Arzipku: family documents in your own Google Drive](https://vanipy.com/kaji/arzipku/). Nothing built. Tracked as issue #3.
 
+- [#4 Measure JVM coverage, then gate it at 100% with no exclusions](https://github.com/irvan-putra/saku/issues/4)
+
 ## Research checkpoints
 
 - [Bitwarden password-creation CLI route limits](docs/research/bitwarden-password-cli-route-limits.md) - bounded reading of official docs and terms; no account or live vault tested, and other routes remain unevaluated.
