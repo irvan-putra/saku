@@ -48,11 +48,10 @@ dependencies {
 }
 // Storage spike (host JVM only, synthetic data): KeePassJava2 candidates under test.
 dependencies {
-  testImplementation 'org.linguafranca.pwdb:KeePassJava2:2.2.6'
-  testImplementation 'org.linguafranca.pwdb:KeePassJava2-simple:2.2.6'
+  testImplementation 'org.linguafranca.pwdb:KeePassJava2.kdbx.database:3.1.0'
 }
-// Diagnostic HOST JVM workaround for 2.2.6 reflection. NOT Android proof.
-tasks.withType(Test).configureEach { jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED' }
+// No --add-opens: that workaround existed for 2.2.6's simpleframework reflection, and 3.1.0 reads
+// kdbx through Jackson instead.
 
 dependencies { testImplementation "org.robolectric:robolectric:4.12.2" }
 
