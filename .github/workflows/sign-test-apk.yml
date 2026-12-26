@@ -129,18 +129,24 @@ jobs:
           free -m | head -2
   native-x86_64:
     # BRANCH-ONLY test-native build: librpcsrv.so for x86_64-android, built
-    # from pinned deltachat-core-rust v2.69.0 source (same version as the
-    # shipped arm64 pin from tindak) so an x86_64 emulator can execute the
-    # sync bridge. Test-only artifact: the shipped arm64-v8a jniLib is
-    # untouched. Provenance (core commit + .so sha256) goes to the summary.
+    # from the senyap fork's source at the same sha the Python client is pinned
+    # to, so the binary and the client come from one tree. Test-only artifact:
+    # the shipped arm64-v8a jniLib is untouched. Provenance (fork commit +
+    # .so sha256) goes to the summary.
     if: github.ref == 'refs/heads/sync-integration'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - name: Clone pinned deltachat-core-rust v2.69.0
+      - name: Clone the senyap fork at the pinned sha
+        env:
+          SENYAP_SHA: 9a505d8a70f951573f6bd6a51c9379f3bff40f7c
         run: |
-          git clone --depth 1 --branch v2.69.0 https://github.com/deltachat/deltachat-core-rust core
-          echo "core commit: $(git -C core rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          git init -q core
+          git -C core remote add origin https://github.com/irvan-putra/senyap
+          git -C core fetch -q --depth 1 origin "$SENYAP_SHA"
+          git -C core checkout -q FETCH_HEAD
+          test "$(git -C core rev-parse HEAD)" = "$SENYAP_SHA"
+          echo "core commit: $(git -C core rev-parse HEAD) (irvan-putra/senyap)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-linux-android
@@ -160,7 +166,7 @@ jobs:
       - name: Upload test-native artifact
         uses: actions/upload-artifact@v4
         with:
-          name: librpcsrv-x86_64-v2.69.0
+          name: librpcsrv-x86_64-senyap-9a505d8
           path: core/target/x86_64-linux-android/release/deltachat-rpc-server
           retention-days: 7
   sync-smoke:
@@ -180,7 +186,7 @@ jobs:
           python-version: '3.12'
       - name: Install rpc runtime (pinned)
         run: |
-          pip install deltachat-rpc-server==2.69.0 "deltachat-rpc-client @ git+https://github.com/irvan-putra/senyap@c89d6294fea0599048f5c5b78cc1df38d3c81d3c#subdirectory=deltachat-rpc-client"
+          pip install deltachat-rpc-server==2.69.0 "deltachat-rpc-client @ git+https://github.com/irvan-putra/senyap@9a505d8a70f951573f6bd6a51c9379f3bff40f7c#subdirectory=deltachat-rpc-client"
       - name: Secrets gate
         id: gate
         env:
