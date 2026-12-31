@@ -63,6 +63,15 @@ The APK binary is distributed separately through the GitHub release above, not s
 - [Cryptography research checkpoint (2026-11-16)](investigations/crypto-research-20261116/RESEARCH.md) - source and library research only; no implementation choice, audit, license change, or usable password vault.
 - [Whole Android vault reuse versus KDBX library](investigations/vault-reuse-20261116/RESEARCH.md) - bounded source comparison; not an audit, implementation choice, or usable vault.
 
+## Roadmap
+
+- [#2 Unlocked-vault pill](https://github.com/irvan-putra/saku/issues/2)
+- [#3 PIN gate and offline-cache pattern from Arzipku](https://github.com/irvan-putra/saku/issues/3)
+- [#4 Measure JVM coverage, then gate it at 100% with no exclusions](https://github.com/irvan-putra/saku/issues/4)
+- [#6 Mutation testing: PIT on the JVM unit tests, the gate and the first measurement](https://github.com/irvan-putra/saku/issues/6)
+- [#8 Coverage gate red since e9d6b292](https://github.com/irvan-putra/saku/issues/8)
+
+
 ---
 
 Built with AI assistance (Instinct and others). Not everything has been reviewed by Irvan.
