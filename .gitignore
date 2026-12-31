@@ -5,3 +5,7 @@ local.properties
 *.jks
 *.keystore
 __pycache__/
+
+# Bytecode: machine and Python-version specific, and it dirties every run
+__pycache__/
+*.pyc
