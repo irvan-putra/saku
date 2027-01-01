@@ -45,6 +45,11 @@ MEASURES = (
     ("LINE", "lines"),
 )
 
+# The repository this gate belongs to, so the roots below mean the same thing whatever
+# directory the gate is started from: relative to the caller they found nothing under ci/ and the
+# ratchet's tests errored with KeyError 'statements' (1 January 2027).
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 # Every place this repository keeps source it writes: the app, its unit tests and its instrumented
 # tests. The gate covers all of them.
 SOURCE_ROOTS = ('app/src/androidTest/java', 'app/src/main/java', 'app/src/test/java', 'spikes/storage3-checkpoint6/android/app/src/main/java', 'spikes/storage3-checkpoint6/host/src/test/java', 'spikes/storage3/src/test/java')
@@ -63,13 +68,13 @@ def native_only(pkg_name, file_name):
 
 def own_source(pkg_name, file_name):
     return any(
-        os.path.exists(os.path.join(root, pkg_name, file_name)) for root in SOURCE_ROOTS
+        os.path.exists(os.path.join(ROOT, root, pkg_name, file_name)) for root in SOURCE_ROOTS
     )
 
 
 def is_product(pkg_name, file_name):
     return any(
-        os.path.exists(os.path.join(root, pkg_name, file_name)) for root in PRODUCT_ROOTS
+        os.path.exists(os.path.join(ROOT, root, pkg_name, file_name)) for root in PRODUCT_ROOTS
     )
 
 
