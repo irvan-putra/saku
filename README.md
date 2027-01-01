@@ -53,7 +53,6 @@ The APK binary is distributed separately through the GitHub release above, not s
 - **PIN gate and offline-cache pattern from Arzipku (idea, reference only).** Arzipku, a family-documents app, keeps files in the user's own Google Drive, stores its PIN only as a PBKDF2 hash, encrypts its offline cache with AES-GCM, holds its Google token in memory, and masks document numbers in its screens while the metadata Sheet underneath is plaintext. If saku grows a real vault, its lock screen, token handling and any offline cache can be checked against that pattern, including the deliberate split between what the screen masks and what storage protects. Background: [Arzipku: family documents in your own Google Drive](https://vanipy.com/kaji/arzipku/). Nothing built. Tracked as issue #3.
 
 - [#4 Measure JVM coverage, then gate it at 100% with no exclusions](https://github.com/irvan-putra/saku/issues/4)
-- [#6 Mutation testing: PIT on the JVM unit tests, the gate and the first measurement](https://github.com/irvan-putra/saku/issues/6)
 
 ## Research checkpoints
 
@@ -68,7 +67,6 @@ The APK binary is distributed separately through the GitHub release above, not s
 - [#2 Unlocked-vault pill](https://github.com/irvan-putra/saku/issues/2)
 - [#3 PIN gate and offline-cache pattern from Arzipku](https://github.com/irvan-putra/saku/issues/3)
 - [#4 Measure JVM coverage, then gate it at 100% with no exclusions](https://github.com/irvan-putra/saku/issues/4)
-- [#6 Mutation testing: PIT on the JVM unit tests, the gate and the first measurement](https://github.com/irvan-putra/saku/issues/6)
 - [#8 Coverage gate red since e9d6b292](https://github.com/irvan-putra/saku/issues/8)
 
 
