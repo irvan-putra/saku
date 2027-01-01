@@ -88,7 +88,7 @@ jobs:
         run: |
           test -f app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml || { echo "no jacoco report found, so nothing was recorded"; exit 0; }
           mkdir -p coverage-point
-          python3 tools/coverage_point.py --jacoco app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml --history coverage-point/point.json
+          python3 tools/coverage_point.py --jacoco app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml --history coverage-point/point.json --source-path app
       - name: Upload this run's point for the recorder
         if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
